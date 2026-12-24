@@ -10,14 +10,7 @@
 so16k checks every native library in an APK, AAB, AAR or `node_modules`, and names the npm package
 or Gradle module that ships each bad one.
 
-```console
-$ npx so16k app-release.apk --blame node_modules
-react-native-old-codec@2.1.0
-  FAIL arm64-v8a   app-release.apk!/lib/arm64-v8a/libcodec.so
-       LOAD segments aligned to 4 KB
-
-1 incompatible, 0 warnings, 1 ok, 0 skipped
-```
+![Terminal: npx so16k app-release.apk --blame node_modules reports that react-native-old-codec@2.1.0 ships libcodec.so with 4 KB alignment](https://raw.githubusercontent.com/usama7365/so16k/main/docs/demo.gif)
 
 (`react-native-old-codec` is a made-up package used for this example.)
 
