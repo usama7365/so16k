@@ -1,7 +1,7 @@
 # so16k
 
 [![CI](https://github.com/usama7365/so16k/actions/workflows/ci.yml/badge.svg)](https://github.com/usama7365/so16k/actions/workflows/ci.yml)
-![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue)
+[![npm](https://img.shields.io/npm/v/so16k)](https://www.npmjs.com/package/so16k)
 ![No dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![MIT](https://img.shields.io/badge/license-MIT-lightgrey)](https://github.com/usama7365/so16k/blob/main/LICENSE)
 
@@ -11,7 +11,7 @@ so16k checks every native library in an APK, AAB, AAR or `node_modules`, and nam
 or Gradle module that ships each bad one.
 
 ```console
-$ so16k app-release.apk --blame node_modules
+$ npx so16k app-release.apk --blame node_modules
 react-native-old-codec@2.1.0
   FAIL arm64-v8a   app-release.apk!/lib/arm64-v8a/libcodec.so
        LOAD segments aligned to 4 KB
@@ -37,29 +37,25 @@ Linux, without the Android SDK or NDK.
 
 ## Install
 
-```sh
-pipx install so16k
-```
-
-or run it once without installing:
+Nothing to install:
 
 ```sh
-uvx so16k
+npx so16k app-release.apk
 ```
 
-It needs Python 3.9 or newer and has no dependencies.
+It needs Node.js 20 or newer and has no dependencies.
 
 ## Use
 
 ```sh
 # The built app, naming the package behind each bad library
-so16k app-release.aab --blame node_modules --blame ~/.gradle/caches
+npx so16k app-release.aab --blame node_modules --blame ~/.gradle/caches
 
 # Before building: everything your React Native dependencies ship
-so16k node_modules
+npx so16k node_modules
 
 # One library or archive
-so16k libfoo.so some-sdk.aar
+npx so16k libfoo.so some-sdk.aar
 ```
 
 | Option | Meaning |
@@ -105,7 +101,7 @@ RELRO, and Windows support.
 ## Development
 
 ```sh
-python -m unittest discover -s tests
+npm test
 ```
 
 Bug reports with a small reproducing file are very welcome.
