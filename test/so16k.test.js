@@ -149,6 +149,12 @@ test('blame finds npm packages and Gradle modules', (t) => {
   });
 });
 
+test('summary uses the singular for one warning', (t) => {
+  const { write, run } = workspace(t);
+  const file = write('one.apk', zip({ 'lib/arm64-v8a/liba.so': elf({ relro: 0x1000 }) }));
+  assert.match(run(file).stdout, /0 incompatible, 1 warning, 0 ok/);
+});
+
 test('nothing to check', (t) => {
   const { root, write, run } = workspace(t);
   assert.equal(run(root).status, 2);

@@ -57,8 +57,8 @@ function main() {
         if (r.detail) console.log(`       ${r.detail}`);
       }
     }
-    console.log(`${shown.length ? '\n' : ''}${count.fail} incompatible, ${count.warn} warnings, ` +
-      `${count.ok} ok, ${count.skip} skipped`);
+    console.log(`${shown.length ? '\n' : ''}${count.fail} incompatible, ` +
+      `${count.warn} warning${count.warn === 1 ? '' : 's'}, ${count.ok} ok, ${count.skip} skipped`);
   }
   if (!reports.length) {
     console.error('so16k: no native libraries found');
