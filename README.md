@@ -87,13 +87,15 @@ project without React Native, leave out `--blame node_modules` and start the pat
 
 - **A dependency is listed:** update it. If no fixed version exists, open an issue there with the
   so16k output.
+- **"compiled by your build from the package's sources":** the package ships no `.so`, only sources
+  and a `CMakeLists.txt`. Update it, or build your app with NDK r28+.
 - **Your own library:** build with NDK r28+, or pass `-Wl,-z,max-page-size=16384` to the linker.
 - **"not 16 KB aligned inside the APK":** use Android Gradle Plugin 8.5.1 or newer.
 
 ## Limits
 
 - `--blame` matches libraries by file name and ABI, so two packages shipping the same file name are
-  both listed.
+  both listed. If no file matches, it looks for the name in each package's CMake files.
 - It cannot see code that assumes 4 KB pages at run time (a hard-coded `4096` passed to `mmap`).
   Test on a 16 KB emulator image too.
 - For an AAB, zip alignment is not checked, because bundletool decides it when building the APKs.

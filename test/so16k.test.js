@@ -149,6 +149,39 @@ test('blame finds npm packages and Gradle modules', (t) => {
   });
 });
 
+test('blame names packages whose libraries your build compiles', (t) => {
+  const { root, write, run } = workspace(t);
+  const old = elf({ align: 4096 });
+  const names = ['plain', 'included', 'variable', 'project', 'shipped', 'commented', 'static', 'linked'];
+  const app = write('app.apk', zip(Object.fromEntries(
+    names.map((name) => [`lib/arm64-v8a/lib${name}.so`, old]),
+  )));
+  const pack = (name, cmake) => {
+    write(`node_modules/${name}/package.json`, `{"name":"${name}","version":"1.0.0"}`);
+    write(`node_modules/${name}/android/CMakeLists.txt`, cmake);
+  };
+  pack('one', 'add_library(\n  plain SHARED\n  ${libPath}\n  a.cpp)\ntarget_link_libraries(plain linked)');
+  write('node_modules/one/android/cmake/main.cmake', 'add_library(included SHARED a.cpp)');
+  pack('two', 'set (PACKAGE_NAME "variable")\nADD_LIBRARY(${PACKAGE_NAME} # name\n  MODULE a.cpp)');
+  pack('three', 'project(project CXX)\nadd_library(${PROJECT_NAME} SHARED a.cpp)');
+  pack('four', '# add_library(commented SHARED a.cpp)\nadd_library(static STATIC a.cpp)\n'
+    + 'add_library(linked SHARED IMPORTED)\nadd_library(shipped SHARED a.cpp)');
+  write('node_modules/five/package.json', '{"name":"five","version":"1.0.0"}');
+  write('node_modules/five/libs/arm64-v8a/libshipped.so', old);
+  const result = run(app, '--json', '--blame', join(root, 'node_modules'));
+  assert.equal(result.status, 1);
+  const { libraries } = JSON.parse(result.stdout);
+  const owners = libraries.map((r) => [r.path.split('/').pop().slice(3, -3), r.owner]);
+  assert.deepEqual(Object.fromEntries(owners), {
+    plain: 'one@1.0.0', included: 'one@1.0.0', variable: 'two@1.0.0', project: 'three@1.0.0',
+    shipped: 'five@1.0.0', // a real file beats a build script
+    commented: '', static: '', linked: '',
+  });
+  for (const { owner, detail } of libraries) {
+    assert.equal(detail.includes('compiled by your build'), /one|two|three/.test(owner));
+  }
+});
+
 test('summary uses the singular for one warning', (t) => {
   const { write, run } = workspace(t);
   const file = write('one.apk', zip({ 'lib/arm64-v8a/liba.so': elf({ relro: 0x1000 }) }));
