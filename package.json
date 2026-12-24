@@ -1,6 +1,6 @@
 {
   "name": "so16k",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Find Android native libraries that break on 16 KB pages, and which npm or Gradle package ships them. Checks APK, AAB, AAR and node_modules.",
   "keywords": [
     "android",
