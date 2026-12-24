@@ -42,7 +42,7 @@ It needs Node.js 20 or newer and has no dependencies.
 
 ```sh
 # The built app, naming the package behind each bad library
-npx so16k app-release.aab --blame node_modules --blame ~/.gradle/caches
+npx so16k app-release.aab --blame node_modules --blame "$HOME/.gradle/caches"
 
 # Before building: everything your React Native dependencies ship
 npx so16k node_modules
@@ -57,8 +57,22 @@ npx so16k libfoo.so some-sdk.aar
 | `--all` | list compatible libraries too |
 | `--json` | machine-readable output |
 
-Exit codes: `0` compatible, `1` incompatible libraries found, `2` nothing to check. That makes it
-usable as a CI step after your release build.
+Exit codes: `0` compatible, `1` incompatible libraries found, `2` nothing to check.
+
+### In CI
+
+A dependency update can bring a 4 KB library back. Add this step after your release build, and the
+job fails with the name of the package that did it. For GitHub Actions, in a React Native project:
+
+```yaml
+- name: Check 16 KB page size support
+  run: >
+    npx -y so16k android/app/build/outputs/bundle/release/app-release.aab
+    --blame node_modules --blame "$HOME/.gradle/caches"
+```
+
+Run it in the same job as the build, so that Gradle's cache is still there to search. In an Android
+project without React Native, leave out `--blame node_modules` and start the path at `app/`.
 
 ## What it checks
 
