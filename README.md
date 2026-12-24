@@ -38,13 +38,13 @@ Linux, without the Android SDK or NDK.
 ## Install
 
 ```sh
-pipx install git+https://github.com/usama7365/so16k
+pipx install so16k
 ```
 
 or run it once without installing:
 
 ```sh
-uvx --from git+https://github.com/usama7365/so16k so16k
+uvx so16k
 ```
 
 It needs Python 3.9 or newer and has no dependencies.
