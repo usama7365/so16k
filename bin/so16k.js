@@ -8,8 +8,8 @@ const HELP = `Usage: so16k <path...> [options]
 Check Android native libraries for 16 KB page size support.
 
   path          .apk, .aab, .aar, .so, or a directory such as node_modules
-  --blame DIR   search DIR (node_modules, ~/.gradle/caches) for the package that
-                ships each bad library; repeatable
+  --blame DIR   search DIR (node_modules, ~/.gradle/caches, ~/.m2/repository) for
+                the package that ships each bad library; repeatable
   --all         list compatible libraries too
   --json        print machine-readable output
   --version     print the version

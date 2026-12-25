@@ -53,7 +53,7 @@ npx so16k libfoo.so some-sdk.aar
 
 | Option | Meaning |
 | --- | --- |
-| `--blame DIR` | search `DIR` for the package that ships each bad library (repeatable) |
+| `--blame DIR` | search `DIR` for the package that ships each bad library (repeatable): `node_modules`, Gradle's cache, or a Maven repository such as `~/.m2/repository` |
 | `--all` | list compatible libraries too |
 | `--json` | machine-readable output |
 
@@ -96,6 +96,8 @@ project without React Native, leave out `--blame node_modules` and start the pat
 
 - `--blame` matches libraries by file name and ABI, so two packages shipping the same file name are
   both listed. If no file matches, it looks for the name in each package's CMake files.
+- `--blame` names the package that ships a library, not the dependency that pulled it in. For that, run
+  `./gradlew :app:dependencyInsight --configuration releaseRuntimeClasspath --dependency <module>`.
 - It cannot see code that assumes 4 KB pages at run time (a hard-coded `4096` passed to `mmap`).
   Test on a 16 KB emulator image too.
 - For an AAB, zip alignment is not checked, because bundletool decides it when building the APKs.

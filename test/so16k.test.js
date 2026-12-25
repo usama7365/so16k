@@ -149,6 +149,32 @@ test('blame finds npm packages and Gradle modules', (t) => {
   });
 });
 
+test('blame finds modules in a Maven repository', (t) => {
+  const { root, write, run } = workspace(t);
+  const old = elf({ align: 4096 });
+  const names = ['own', 'inherited', 'bundled', 'nopom'];
+  const app = write('app.aab', zip(Object.fromEntries(
+    names.map((name) => [`base/lib/arm64-v8a/lib${name}.so`, old]),
+  )));
+  const module = (repository, name, pom) => {
+    const folder = `${repository}/com/acme/sdk/${name}/1.2`;
+    write(`${folder}/${name}-1.2.aar`, zip({ [`jni/arm64-v8a/lib${name}.so`]: old }));
+    if (pom) write(`${folder}/${name}-1.2.pom`, `<project>${pom}</project>`);
+  };
+  const group = '<groupId>com.acme.sdk</groupId>';
+  module('m2', 'own', `<parent><groupId>org.other</groupId></parent>${group}`);
+  module('m2', 'inherited', `<parent>${group}</parent><artifactId>inherited</artifactId>`);
+  module('m2', 'nopom');
+  write('node_modules/host/package.json', '{"name":"host","version":"3.0.0"}');
+  module('node_modules/host/local-maven-repo', 'bundled', group);
+  const result = run(app, '--json', '--blame', join(root, 'm2'),
+    '--blame', join(root, 'node_modules'));
+  const owners = JSON.parse(result.stdout).libraries.map((r) => r.owner);
+  assert.deepEqual(owners, [
+    'com.acme.sdk:own:1.2', 'com.acme.sdk:inherited:1.2', 'host@3.0.0', '',
+  ]);
+});
+
 test('blame names packages whose libraries your build compiles', (t) => {
   const { root, write, run } = workspace(t);
   const old = elf({ align: 4096 });
